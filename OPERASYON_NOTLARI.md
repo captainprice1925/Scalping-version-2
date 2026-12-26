@@ -279,6 +279,34 @@ python -m backtest.kapi --state scalp_bot_state.json
 (2.0'da kalır), `KAPI KALDI` (hangi ölçüt düştüyse yazar, geri alma kuralı
 hatırlatılır). Tek yön uyarısı ve "en iyi işlem çıkarılınca net" satırı da basılır.
 
+#### Ara okuma — 28 işlem (26.12.2026), karar değişmedi
+
+| Ölçüt | Değer | Kapı | Durum |
+|---|---|---|---|
+| İşlem | 28 (%47) | ≥ 60 | eksik |
+| Beklenti (notional) | +20.1 bps | ≥ +5 | üstünde |
+| İşlem bazlı WR | %71.4 | ≥ %57 | üstünde |
+| Max DD (gerçekleşen) | %3.7 | ≤ %15 | rahat |
+
+Net $+3.58 (fonlama $+0.02), özkaynak $103.46. Çıkış dökümü: STOP 8× −$8.35,
+BE (TP1+BE) 8× +$1.71, TP1+2 8× +$6.10, TP1+2+3 4× +$4.14.
+
+Bu sayılar hâlâ karar değil:
+
+1. **28/28 SHORT** — dokuz işlemdeki tek rejim itirazı aynen sürüyor.
+2. **WR BE çıkışlarıyla şişiyor.** 20 "kazanç"ın 8'i TP1 sonrası başabaş
+   (+$0.21). BE işlemleri çıkarınca 12 kazanç / 8 kayıp = %60 — eşiğin 3 puan
+   üstünde. Ortalama kazanç $0.60'a düştüğü için başabaş WR %63.6'ya çıktı.
+3. **İkinci yarı negatif.** İlk 14 işlem +57.7 bps (WR %79), son 14 işlem
+   −15.7 bps (WR %64). Yeni performans yok; toplamı ilk yarı taşıyor.
+4. **İstatistiksel güç yok.** t-stat 0.76; EV %95 aralığı −29 … +66 bps, WR
+   aralığı %55 … %88. En büyük 3 işlem çıkarılınca EV +14.5 bps'e düşer.
+5. Telegram dinleyicisinden 9 ağ hatası (Read timed out); işlem hattı ayrı,
+   etkilenmedi. Önceki state paylaşımında bot token'ı açıkta göründü → token
+   BotFather'dan yenilenmeli.
+
+**Karar:** konfige dokunulmadı. 60 işlem beklenir (~16 gün, ~11 Ocak).
+
 ## Dağıtım
 
 `Procfile`, `wsgi:app` ile tek Gunicorn worker ve tek thread kullanır. Birden fazla worker, aynı botun birden fazla kez başlamasına yol açacağı için desteklenmez. `wsgi.py` başlatıldığında bot thread'i tek sefer başlatılır.
